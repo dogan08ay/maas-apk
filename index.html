@@ -518,7 +518,7 @@ html.fit,body.fit{overflow:hidden!important}body.fit{padding-bottom:0!important}
 .f14h{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;text-align:left;font:inherit;color:var(--tx);padding:12px}
 .f14h .tx{flex:1;min-width:0}.f14h b{display:block;font-size:14.5px}.f14h small{display:block;color:var(--mu);font-size:12px;font-weight:600;margin-top:2px}.f14h .wg{display:block;font-size:13.5px;font-weight:800;margin-top:4px;color:var(--c)}
 .f14ch{flex:none;border-radius:999px;padding:4px 10px;font-size:11.5px;font-weight:800;background:var(--ac);color:var(--mu);white-space:nowrap}.f14ch.ok{background:#d7f3e5;color:#0b7a4b}.f14ch.wn{background:#fff3cd;color:#664d03}
-.f14d{padding:0 12px 12px}.f14d button:disabled{opacity:.5}
+.f14t{width:100%;border-collapse:collapse;font-size:12.5px;min-width:300px}.f14t th,.f14t td{border-bottom:1px solid var(--bd);padding:6px 3px;text-align:right}.f14t th:first-child,.f14t td:first-child{text-align:left}.f14t th{font-size:11px;color:var(--mu);font-weight:700}.f14d{padding:0 12px 12px}.f14d button:disabled{opacity:.5}
 </style></head><body>
 <div class=top><button id=bk onclick="history.back()" hidden>‹</button><h1 id=tt>Sağlık İşçisi Maaş Hesaplama</h1><button class=mn onclick="drawer(1)" aria-label="Menü">☰</button></div>
 <div id=ub hidden></div><div id=ub2 hidden></div>
@@ -621,7 +621,7 @@ function odBirim(it){const e=String((it&&it.adetEtiket)||'');return it&&it.adet=
  return{t:r2(t>0?t:0),ad}}
 // brut: SGK + gelir vergisi + damga motordan geçer. ozel/olum: SGK yok; gelir vergisi yok (evlenme/doğum 2 aylık ücrete kadar, ölüm tamamı); damga binde 7,59 (özel istisna yok)
 function odSplit(it,t,D6){if(it.tur=='yemek')return{brut:0,net:0,dm:0};if(it.tur=='kesinti')return{brut:-t,net:0,dm:0};const dm0=it.damga?0.00759:0;if(it.vergi=='brut')return{brut:t,net:0,dm:0};const cap=it.vergi=='olum'?Infinity:60*D6,ex=Math.min(t,cap),dm=r2(ex*dm0);return{brut:r2(t-ex),net:r2(ex-dm),dm}}
-function odm(){const Z={brut:0,net:0,L:[],yem:0};if(window._odOff)return Z;const C=odCtx();if(!C)return Z;
+function odm0(){const Z={brut:0,net:0,L:[],yem:0};if(window._odOff)return Z;const C=odCtx();if(!C)return Z;
  const M=SN[0],D6=num(val(M,'D6')),D8=num(val(M,'D8')),sel=((ST.dodem||{})[C.key]||{}).s||{},hak=(ST.prof&&ST.prof.hak)||{};let brut=0,net=0,yem=0;const L=[];
  C.items.forEach(it=>{const on=it.mod=='profil'?!!hak[it.id]:!!sel[it.id];if(!on)return;const q=odAmt(it,C,D6,D8,sel[it.id]&&sel[it.id].n);if(!(q.t>0))return;if(it.tur=='yemek'){yem+=q.ad;L.push({ad:it.ad,adet:q.ad,tut:q.t,brut:0,net:0,dm:0,yem:1,kay:it.kaynak||'',id:it.id});return}const sp=odSplit(it,q.t,D6);brut+=sp.brut;net+=sp.net;L.push({ad:it.ad,adet:q.ad,tut:q.t,brut:sp.brut,net:sp.net,dm:sp.dm,kay:it.kaynak||'',id:it.id})});
  return{brut:r2(brut),net:r2(net),L,yem}}
@@ -925,7 +925,7 @@ function f14HTML(){window._f14s=f14sig();const B=ALIAS.B,cs=['B','C','D','E'],nm
  const rg=k>=0?(k==0?'Eski yevmiye: zam öncesi yevmiye':'Eski yevmiye: '+nm2(cs[k-1])):'',nw=k>=0?nm2(cs[k]):'',inf=k>=0?'<p class=nt style="margin-top:8px"><b>'+rg+'</b><br><b>Yeni dönem yevmiyesi: '+nw+'</b></p>':'';return `<div class=lb style="margin-top:10px">Hangi zam için hesaplayacaksın?</div><div class=cg>${h}</div>${old?`<div class=lb style="margin-top:10px">Daha önceki zamlar</div><div class=cg>${old}</div>`:''}<p class=nt>Zam düğmesine basınca <b>eski</b> ve <b>yeni</b> yevmiye aşağıya otomatik yazılır; elle de değiştirebilirsin. Fark, iki yevmiye arasındaki farkın 14 günlük karşılığıdır. 1 Ocak / 1 Temmuz zammı, maaş dönemi (15 – 14) başlamadan önceki ilk 14 günü kapsar; bu yüzden yalnızca Ocak veya Temmuz maaşına eklenir.</p>`}
 function f14to(){const M=ALIAS.M,c=curAy();let t=ST.f14t;if(!t)t=c<=1?1:c<=7?7:1;ST.f14t=t;ST.f14m=t;ST.ov[M+'!I29']=Math.round(num(val(ALIAS.S14,'BP3'))*100)/100;save();fill();toast('14 günlük fark '+AYLAR[t-1]+' maaşına eklenecek.')}
 /* ===== 14 GÜNLÜK FARK (v10.26): TİS çifti seçici, 4 zam kartı, otomatik eski/yeni yevmiye ===== */
-const INP14=['D3','E3','G3','K3','L3','R3','V3','Z3','AA3','AE3','AL3','AM3','AO3','AP3','AU3','AZ3','BB3','BC3','BE3','BF3','BH3','BJ3','BK3'],OUT14=['H3','O3','U3','AB3','AH3','AK3','AN3','BL3','BO3','BP3'],F14COL=['#ef6c00','#7b1fa2','#c2185b','#00838f'];
+const INP14=['D3','E3','G3','K3','L3','R3','V3','Z3','AA3','AE3','AL3','AM3','AO3','AP3','AU3','AZ3','BB3','BC3','BE3','BF3','BH3','BJ3','BK3'],OUT14=['H3','O3','U3','AB3','AH3','AK3','AN3','BL3','BO3','BP3','AI3','AJ3','M3','N3','S3','T3','AF3','AG3','AV3','BA3','BI3'],F14COL=['#ef6c00','#7b1fa2','#c2185b','#00838f'];
 function F14(){const O=x=>x&&typeof x=='object'&&!Array.isArray(x);if(!O(ST.f14))ST.f14={};const f=ST.f14;if(!O(f.iy))f.iy={};if(!O(f.dr))f.dr={};if(!O(f.rec))f.rec={};return f}
 function f14Pairs(){const P=ST.pk&&ST.pk.veri,s=new Set([2025,tisStart(ST.yil||new Date().getFullYear())]);((P&&P.tis)||[]).forEach(t=>{const y=+t.baslangicYili;if(y>=2025&&y%2==1)s.add(y)});return[...s].sort((a,b)=>a-b)}
 function hyAt(ref){const kb=kidemBas();if(!kb)return 0;let y=0;while(y<80&&izAnn(kb,y+1)<=ref)y++;return y+Math.max(0,Math.floor(num(ST.prof&&ST.prof.kamuYil)||0))}
@@ -935,7 +935,7 @@ function f14Src(Y){const P=ST.pk&&ST.pk.veri;if(!P||!Array.isArray(P.tis))return
  const Dn=(P.donem||[]).filter(x=>x.tis==T.baslangicYili).sort((a,b)=>a.no-b.no),B=ALIAS.B,sv=ST.tisY;let o=null;
  try{ST.tisY=+Y;_pkk='';cache={};const g=a=>num(val(B,a));
   const w=['B','C','D','E'].map(c=>g(c+'38')),w1n=g('B41'),base=g('A36'),info=_pkInfo?Object.assign({},_pkInfo):{};
-  o={Y:+Y,T,Dn,w,w1n,base,ss:['B46','C46','D46','E46','F46'].map(g),hz:['B52','C53','D53','E53','F53'].map(g),mod:info.mod||'yok',ise:(ST.prof&&ST.prof.ise)||''}}
+  o={Y:+Y,T,Dn,w,w1n,base,ss:['B46','C46','D46','E46','F46'].map(g),hz:['B52','C53','D53','E53','F53'].map(g),ym:['B55','C55','D55','E55','F55'].map(g),isg:['B56','C56','D56','E56','F56'].map(g),sof:['B57','C57','D57','E57','F57'].map(g),amb:['B58','C58','D58','E58','F58'].map(g),yemIst:g('B4'),mod:info.mod||'yok',ise:(ST.prof&&ST.prof.ise)||''}}
  finally{ST.tisY=sv;_pkk='';cache={}}
  return o}
 function f14Iy(Y){const v=F14().iy[Y];return v==null?1:v}
@@ -953,16 +953,25 @@ function f14Cards(Y){const S=f14Src(Y);if(!S)return null;const iy=f14Iy(Y),dm=n=
 function f14Eval(cells){const S=ALIAS.S14,sv={},has={};INP14.forEach(a=>{const k=S+'!'+a;has[k]=Object.prototype.hasOwnProperty.call(ST.ov,k);sv[k]=ST.ov[k];ST.ov[k]=cells[a]!=null?cells[a]:0});
  cache={};const o={};try{OUT14.forEach(a=>o[a]=r2(val(S,a)))}finally{Object.keys(sv).forEach(k=>{if(has[k])ST.ov[k]=sv[k];else delete ST.ov[k]});cache={}}return o}
 function f14Man(key){const F=F14();return F.dr[key]||(F.rec[key]&&F.rec[key].v)||{}}
-function f14Calc(S,c){const man=f14Man(c.key),n=a=>man[a]!=null?+man[a]:0,hy=hyAt(c.start),k=c.k;
- const cells={D3:man.D3!=null?+man.D3:c.old,E3:man.E3!=null?+man.E3:c.neu,G3:14,AL3:S.ss[k-1],AM3:S.ss[k],BJ3:r2(S.hz[k-1]*hy),BK3:r2(S.hz[k]*hy),K3:n('K3'),L3:n('L3'),R3:n('R3'),AE3:n('AE3'),Z3:n('Z3'),AA3:n('AA3')};
- return Object.assign({cells,hy},f14Eval(cells))}
+function f14Calc(S,c){const man=f14Man(c.key),n=a=>man[a]!=null?+man[a]:0,hy=hyAt(c.start),k=c.k,gy=n('YG'),gi=n('IG'),gs=n('SG'),ga=n('AG');
+ const cells={D3:man.D3!=null?+man.D3:c.old,E3:man.E3!=null?+man.E3:c.neu,G3:14,AL3:S.ss[k-1],AM3:S.ss[k],BJ3:r2(S.hz[k-1]*hy),BK3:r2(S.hz[k]*hy),BE3:S.ym[k-1],BF3:S.ym[k],BH3:gy,K3:n('K3'),L3:n('L3'),R3:n('R3'),AE3:n('AE3'),Z3:n('Z3'),AA3:n('AA3'),AU3:n('AU3'),AZ3:n('AZ3')};
+ const o=f14Eval(cells),D=cells.D3,E=cells.E3,q=(l,a,b,f)=>({l,a:r2(a),b:r2(b),f:r2(f)});
+ const isg=r2((S.isg[k]-S.isg[k-1])*gi),sof=r2((S.sof[k]-S.sof[k-1])*gs),amb=r2((S.amb[k]-S.amb[k-1])*ga);
+ const B4=S.yemIst,yt=B4>0?r2((Math.max(0,S.ym[k]-B4)-Math.max(0,S.ym[k-1]-B4))*gy):0,yn=r2(o.BI3-yt);
+ const rows=[q('Yevmiye (14 gün)',D*14,E*14,o.H3),q('Hizmet primi (%16)',o.AI3,o.AJ3,o.AK3),q('Sosyal yardım (14/30)',cells.AL3*14/30,cells.AM3*14/30,o.AN3),q('Hizmet zammı ('+hy+' yıl, 14/30)',cells.BJ3*14/30,cells.BK3*14/30,o.BL3),
+  q('Yemek yardımı ('+gy+' gün, net)',cells.BE3*gy,cells.BF3*gy,o.BI3),q('İş sağlığı ve güvenliği ('+gi+' gün)',S.isg[k-1]*gi,S.isg[k]*gi,isg),q('Şoför tazminatı ('+gs+' gün)',S.sof[k-1]*gs,S.sof[k]*gs,sof),q('Ambulans tazminatı ('+ga+' gün)',S.amb[k-1]*ga,S.amb[k]*ga,amb),
+  q('Fazla mesai',o.M3,o.N3,o.O3),q('Gece zammı',o.AF3,o.AG3,o.AH3),q('Resmî tatil çalışması',o.S3,o.T3,o.U3),q('Yol parası (14/30)',cells.Z3*14/30,cells.AA3*14/30,o.AB3),q('İkramiye',cells.AU3*D,cells.AU3*E,o.AV3),q('Tediye',cells.AZ3*D,cells.AZ3*E,o.BA3)];
+ const kes=q('Sendika aidatı (kesinti)',D*14/30,E*14/30,o.BO3),brut=r2(o.BP3-o.BI3+yt+isg+sof+amb);
+ return Object.assign({cells,hy,rows,kes,yt,yn,brut,tum:r2(brut+yn)},o)}
+function f14Yem(){if(!dnm15())return null;const R=ST.f14&&ST.f14.rec;if(!R)return null;const cy=ST.yil||new Date().getFullYear(),mo=curAy();for(const k in R)if(R[k]&&R[k].cy==cy&&R[k].mo==mo&&R[k].yn>0)return{net:r2(R[k].yn)};return null}
+function odm(){const r=odm0();if(window._odOff)return r;const y=f14Yem();if(!y)return r;return{brut:r.brut,net:r2(r.net+y.net),L:r.L.concat([{ad:'14 günlük yemek farkı (istisna içi)',adet:0,tut:y.net,brut:0,net:y.net,dm:0,kay:'',id:'f14yem'}]),yem:r.yem}}
 function f14Auto(){if(!dnm15())return null;const R=ST.f14&&ST.f14.rec;if(!R)return null;const cy=ST.yil||new Date().getFullYear(),mo=curAy();for(const k in R)if(R[k]&&R[k].cy==cy&&R[k].mo==mo)return r2(R[k].b);return null}
 /* Geriye dönükte "aldığım" 14 günlük fark: menüden kaydedilen yevmiye + hizmet primi kısmı; kayıt yoksa maaşın I29 değeri */
 function f14Recv(y,m,v){const R=ST.f14&&ST.f14.rec;if(R)for(const k in R)if(R[k]&&R[k].cy==y&&R[k].mo==m&&R[k].gd){const c=R[k].c||{};return r2(num(c.H3)+num(c.AK3))}return v?r2(num(v.I29)):0}
 function f14Year(y){const F=F14();F.y=+y;window._f14o=null;save();f14Render(true)}
 function f14Open(key){window._f14o=window._f14o===key?null:key;f14Render(true);if(window._f14o)setTimeout(()=>{const e=document.getElementById('f14c-'+key.replace('|','-'));if(e)e.scrollIntoView({behavior:'smooth',block:'start'})},80)}
 function f14In(el){const key=el.dataset.k,a=el.dataset.f14,F=F14(),t=String(el.value).trim(),cur=Object.assign({},f14Man(key));
- if(t==='')delete cur[a];else{const n=Number(t.replace(',','.'));if(!isFinite(n)||n<0)return;cur[a]=(a=='D3'||a=='E3'||a=='Z3'||a=='AA3')?Math.min(n,1e7):(a=='R3'?Math.min(n,31):Math.min(n,744))}
+ if(t==='')delete cur[a];else{const n=Number(t.replace(',','.'));if(!isFinite(n)||n<0)return;cur[a]=(a=='D3'||a=='E3'||a=='Z3'||a=='AA3')?Math.min(n,1e7):(a=='R3'||a=='AU3'||a=='AZ3'?Math.min(n,31):(a=='YG'||a=='IG'||a=='SG'||a=='AG'?Math.min(n,14):Math.min(n,744)))}
  F.dr[key]=cur;save();const r=document.getElementById('f14r-'+key.replace('|','-'));if(r){const p=key.split('|').map(Number),C=f14Cards(p[0]);if(C){const c=C.cards.find(x=>x.k==p[1]);if(c)r.innerHTML=f14ResHTML(C.S,c)}}}
 function f14Reset(key){const cur=Object.assign({},f14Man(key));delete cur.D3;delete cur.E3;F14().dr[key]=cur;save();f14Render(true);toast('Eski ve yeni yevmiye otomatik değerlere döndü')}
 function f14Per(c){const p=n=>String(n).padStart(2,'0'),m=c.mo,py=m==1?c.cy-1:c.cy,pm0=m==1?12:6;return{gun:'01.'+p(m)+'.'+c.cy+' – 14.'+p(m)+'.'+c.cy,dnm:'15.'+p(pm0)+'.'+py+' – 14.'+p(m)+'.'+c.cy}}
@@ -971,13 +980,15 @@ async function f14Save(key){const p=key.split('|').map(Number),C=f14Cards(p[0]);
  const x=f14Calc(C.S,c);if(!(x.cells.D3>0&&x.cells.E3>0)){toast('Eski ve yeni yevmiyeyi yazın');return}
  if(x.cells.E3<x.cells.D3&&!await ask('⚠️ Yeni yevmiye düşük','<p>Yeni yevmiye <b>'+T2(x.cells.E3)+'</b>, eski yevmiye <b>'+T2(x.cells.D3)+'</b>’den düşük; fark eksi çıkar. Yine de kaydedilsin mi?</p>','Yine de kaydet','Vazgeç'))return;
  const F=F14(),man=Object.assign({},f14Man(key));
- F.rec[key]={v:man,b:r2(x.BP3),c:{H3:r2(x.H3),AK3:r2(x.AK3)},t:Date.now(),cy:c.cy,mo:c.mo,gd:c.cy%2==1?1:0,old:x.cells.D3,neu:x.cells.E3};
+ F.rec[key]={v:man,b:x.brut,yn:x.yn,c:{H3:r2(x.H3),AK3:r2(x.AK3)},t:Date.now(),cy:c.cy,mo:c.mo,gd:c.cy%2==1?1:0,old:x.cells.D3,neu:x.cells.E3};
  delete F.dr[key];save();cache={};fill();f14Render(true);
  const ay=AYLAR[c.mo-1]+' '+c.cy,re=(ST.sv&&ST.yil==c.cy&&ST.sv[c.mo])?' Bu ayın maaşı daha önce kaydedildiği için maaşı yeniden hesaplayıp kaydet.':'';
- toast('✓ '+ay+' için 14 günlük fark kaydedildi ('+T2(F.rec[key].b)+'). '+(c.cy%2==1?'Geriye dönük farkta “aldığım” olarak işlenecek.':'Çift yıl: geriye dönük farka işlenmez.')+re)}
+ toast('✓ '+ay+' için 14 günlük fark kaydedildi ('+T2(x.tum)+'). '+(c.cy%2==1?'Geriye dönük farkta “aldığım” olarak işlenecek.':'Çift yıl: geriye dönük farka işlenmez.')+re)}
 async function f14Del(key){if(!await ask('🗑️ Kayıt silinsin mi?','<p>Bu zam için kaydedilen 14 günlük fark maaştan ve geriye dönük farktan kalkar.</p>','Evet, sil','Vazgeç'))return;const F=F14();delete F.rec[key];delete F.dr[key];save();cache={};fill();f14Render(true);toast('Kayıt silindi')}
-function f14ResHTML(S,c){const x=f14Calc(S,c),F=v=>fmt(v,'#,##0.00 ₺'),row=(l,v,neg)=>Math.abs(v)<0.005?'':'<div class=kv><span>'+l+'</span><b'+(neg?' class=neg':'')+'>'+(neg?'−':'')+F(Math.abs(v))+'</b></div>';
- return '<div class=gg style="--c:#0f4c81"><div class=lb>Fark kalemleri · 14 gün</div><div class=kv><span>Yevmiye farkı ('+F(x.cells.E3)+' − '+F(x.cells.D3)+') × 14 gün</span><b>'+F(x.H3)+'</b></div>'+row('Hizmet primi farkı (%16)',x.AK3)+row('Sosyal yardım farkı (14/30)',x.AN3)+row('Hizmet zammı farkı ('+x.hy+' yıl, 14/30)',x.BL3)+row('Fazla mesai farkı',x.O3)+row('Resmî tatil çalışması farkı',x.U3)+row('Gece zammı farkı',x.AH3)+row('Yol parası farkı',x.AB3)+row('Sendika aidatı farkı (kesinti)',x.BO3,1)+'<div class=tot><span>Toplam brüt fark</span><b>'+F(x.BP3)+'</b></div></div>'+(x.cells.E3<x.cells.D3?'<div class="warn a">Yeni yevmiye eskisinden düşük görünüyor; değerleri kontrol et.</div>':'')}
+function f14ResHTML(S,c){const x=f14Calc(S,c),N=v=>fmt(v,'#,##0.00'),M=v=>fmt(v,'#,##0.00 ₺'),tr=(r,neg)=>'<tr><td>'+r.l+'</td><td>'+N(r.a)+'</td><td>'+N(r.b)+'</td><td><b'+(neg?' class=neg':'')+'>'+(neg?'−':'')+N(Math.abs(r.f))+'</b></td></tr>';
+ const rs=x.rows.filter((r,i)=>i==0||Math.abs(r.a)+Math.abs(r.b)>0.004);
+ return '<div class=gg style="--c:#0f4c81"><div class=lb>Aldığım ↔ Almam gereken · 14 gün (₺)</div><div style="overflow-x:auto"><table class=f14t><tr><th>Kalem</th><th>Aldığım</th><th>Almam gereken</th><th>Fark</th></tr>'+rs.map(r=>tr(r)).join('')+(Math.abs(x.kes.f)>0.004?tr(x.kes,1):'')+'</table></div>'
+ +'<div class=tot><span>Toplam fark</span><b>'+M(x.tum)+'</b></div>'+(x.yn>0.004?'<p class=ht>Bunun <b>'+M(x.yn)+'</b> yemek farkıdır: vergi istisnası içinde kaldığı için maaşa net eklenir; kalan <b>'+M(x.brut)+'</b> brüt maaşa eklenir.</p>':'')+'</div>'+(x.cells.E3<x.cells.D3?'<div class="warn a">Yeni yevmiye eskisinden düşük görünüyor; değerleri kontrol et.</div>':'')}
 function f14Render(force){const el=document.getElementById('f14box');if(!el)return;const sc=document.getElementById('sc-g14');if(sc&&sc.hidden)return;
  const ae=document.activeElement;if(!force&&ae&&el.contains(ae)&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName))return;
  const F=F14(),ys=f14Pairs(),M=v=>fmt(v,'#,##0.00 ₺'),ise=ST.prof&&ST.prof.ise;let Y=+F.y;if(!ys.includes(Y)){Y=ys.includes(+ST.tisY)?+ST.tisY:ys[ys.length-1];F.y=Y}
@@ -989,16 +1000,16 @@ function f14Render(force){const el=document.getElementById('f14box');if(!el)retu
  else{
   if(C.S.w1n>0&&C.S.w[0]>0&&Math.abs(C.S.w[0]-C.S.w1n)>0.004)h+='<div style="border:1.5px solid var(--bd);border-radius:12px;padding:10px;margin:8px 0"><div class=lb>Ocak–Haziran dönemi yevmiyen (iyileştirme)</div><div class=cg><button class="qf'+(C.iy?' cur':'')+'" onclick="f14IySet('+Y+',1)">İyileştirmeli<b>'+M(C.S.w[0])+'</b></button><button class="qf'+(C.iy?'':' cur')+'" onclick="f14IySet('+Y+',0)">İyileştirmesiz<b>'+M(C.S.w1n)+'</b></button></div><p class=ht>Bordronda 1. dönem yevmiyen hangisine eşitse onu seç. Ocak zammının yeni yevmiyesi ve Temmuz zammının eski yevmiyesi buna göre alınır.</p></div>';
   C.cards.forEach((c,i)=>{const op=window._f14o===c.key,rec=F.rec[c.key],col=F14COL[i],per=f14Per(c),id=c.key.replace('|','-');let x=null,chip='',cl='';
-   if(c.why){chip='Kapsam dışı'}else{x=(rec||op)?f14Calc(C.S,c):null;if(rec){const same=x&&Math.abs(x.BP3-rec.b)<0.005&&!F.dr[c.key];chip=same?'✓ Kaydedildi':'⚠ Yeniden kaydet';cl=same?' ok':' wn'}else chip='Hesapla'}
-   h+='<div class="f14c'+(op?' on':'')+'" id="f14c-'+id+'" style="--c:'+col+'"><button class=f14h onclick="f14Open(\''+c.key+'\')"><span class=tx><b>'+c.k+'. DÖNEM · '+TRD(c.start)+' – '+TRD(c.end)+'</b><small>Zam: '+TRD(c.start)+' · maaşa eklenir: '+AYLAR[c.mo-1]+' '+c.cy+' maaşı</small>'+(c.why?'':'<span class=wg>'+M(x?x.cells.D3:c.old)+' → '+M(x?x.cells.E3:c.neu)+(rec?' · Fark '+M(rec.b):'')+'</span>')+'</span><span class="f14ch'+cl+'">'+chip+'</span><i style="font-style:normal;color:var(--mu)">'+(op?'▴':'▾')+'</i></button>';
+   if(c.why){chip='Kapsam dışı'}else{x=(rec||op)?f14Calc(C.S,c):null;if(rec){const same=x&&Math.abs(x.brut-rec.b)<0.005&&Math.abs(x.yn-(rec.yn||0))<0.005&&!F.dr[c.key];chip=same?'✓ Kaydedildi':'⚠ Yeniden kaydet';cl=same?' ok':' wn'}else chip='Hesapla'}
+   h+='<div class="f14c'+(op?' on':'')+'" id="f14c-'+id+'" style="--c:'+col+'"><button class=f14h onclick="f14Open(\''+c.key+'\')"><span class=tx><b>'+c.k+'. DÖNEM · '+TRD(c.start)+' – '+TRD(c.end)+'</b><small>Zam: '+TRD(c.start)+' · maaşa eklenir: '+AYLAR[c.mo-1]+' '+c.cy+' maaşı</small>'+(c.why?'':'<span class=wg>'+M(x?x.cells.D3:c.old)+' → '+M(x?x.cells.E3:c.neu)+(rec?' · Fark '+M(rec.b+(rec.yn||0)):'')+'</span>')+'</span><span class="f14ch'+cl+'">'+chip+'</span><i style="font-style:normal;color:var(--mu)">'+(op?'▴':'▾')+'</i></button>';
    if(op){h+='<div class=f14d><p class=ht>📅 Farkın kapsadığı günler: <b>'+per.gun+'</b> (maaş dönemi '+per.dnm+')</p>';
     if(c.why)h+='<div class="warn i">'+c.why+'</div>';
     else{const m=f14Man(c.key),vv=a=>m[a]!=null?String(m[a]).replace('.',','):'',inpf=(a,l,ph)=>'<label class=fl>'+l+'<span class=in><input inputmode=decimal autocomplete=off data-f14="'+a+'" data-k="'+c.key+'" value="'+vv(a)+'" placeholder="'+ph+'" oninput="f14In(this)"></span></label>',
-     ekAc=['K3','L3','R3','AE3','Z3','AA3'].some(a=>m[a]!=null&&+m[a]>0);
+     ekAc=['K3','L3','R3','AE3','Z3','AA3','AU3','AZ3'].some(a=>m[a]!=null&&+m[a]>0);
      h+='<div class=g2><label class=fl>Eski yevmiye (₺)<span class=in><input inputmode=decimal autocomplete=off data-f14="D3" data-k="'+c.key+'" value="'+String(x.cells.D3).replace('.',',')+'" oninput="f14In(this)"></span></label><label class=fl>Yeni yevmiye (₺)<span class=in><input inputmode=decimal autocomplete=off data-f14="E3" data-k="'+c.key+'" value="'+String(x.cells.E3).replace('.',',')+'" oninput="f14In(this)"></span></label></div><p class=ht>Yevmiyeler veri paketinden ve işe giriş tarihinden otomatik geldi; bordronla farklıysa değiştirebilirsin.</p>'
-     +'<div id="f14r-'+id+'">'+f14ResHTML(C.S,c)+'</div>'
-     +'<details'+(ekAc?' open':'')+' style="margin:8px 0"><summary>Ek kalemler (isteğe bağlı)</summary><div><p class=ht>Yalnızca bu 14 gün içinde yaptığın çalışmaları yaz.</p><div class=g2>'+inpf('K3','Fazla mesai gündüz (saat)','0')+inpf('L3','Fazla mesai gece (saat)','0')+inpf('R3','Resmî tatil çalışması (gün)','0')+inpf('AE3','Gece çalışması (toplam saat)','0')+inpf('Z3','Yol: aldığım (aylık brüt ₺)','0')+inpf('AA3','Yol: almam gereken (aylık brüt ₺)','0')+'</div></div></details>'
-     +'<p class=ht>Yemek yardımı farkı net ve vergi istisnalı olduğu için bu brüt farka dahil edilmez.</p>'
+     +'<div class=lb style="margin-top:8px">Bu 14 günde çalıştığın gün sayısı</div><div class=g2>'+inpf('YG','Yemek günü','0')+inpf('IG','İş sağlığı ve güvenliği günü','0')+inpf('SG','Şoför tazminatı günü','0')+inpf('AG','Ambulans tazminatı günü','0')+'</div><p class=ht>Yemek, İSG, şoför ve ambulans tazminatı çalışılan güne göre ödenir; sadece hak ettiklerine gün yaz. Tutarlar zamlı dönem oranlarıyla otomatik gelir.</p><div id="f14r-'+id+'">'+f14ResHTML(C.S,c)+'</div>'
+     +'<details'+(ekAc?' open':'')+' style="margin:8px 0"><summary>Ek kalemler (isteğe bağlı)</summary><div><p class=ht>Yalnızca bu 14 gün içinde yaptığın çalışmaları yaz.</p><div class=g2>'+inpf('K3','Fazla mesai gündüz (saat)','0')+inpf('L3','Fazla mesai gece (saat)','0')+inpf('R3','Resmî tatil çalışması (gün)','0')+inpf('AE3','Gece çalışması (toplam saat)','0')+inpf('Z3','Yol: aldığım (aylık brüt ₺)','0')+inpf('AA3','Yol: almam gereken (aylık brüt ₺)','0')+inpf('AU3','İkramiye günü','0')+inpf('AZ3','Tediye günü','0')+'</div></div></details>'
+     
      +'<div class=g2><button class=b onclick="f14Save(\''+c.key+'\')"'+(dnm15()?'':' disabled')+'>💾 Kaydet</button><button class="b s" onclick="f14Reset(\''+c.key+'\')">↺ Otomatiğe dön</button></div>'+(rec?'<button class="b dng" onclick="f14Del(\''+c.key+'\')">🗑️ Kaydı sil</button>':'')
      +'<p class=ht>Kaydedince: '+AYLAR[c.mo-1]+' '+c.cy+' maaşına (Maaş Hesapla, maaş ayı '+AYLAR[c.mo-1]+') otomatik eklenir. '+(c.cy%2==1?'Tekli yıl: geriye dönük farkta “aldığım” olarak işlenir; TİS imzalanınca yeni yevmiyeye göre kalan fark orada hesaplanır.':'Çift yıl: geriye dönük farka işlenmez.')+'</p>'}
     h+='</div>'}
@@ -1120,7 +1131,7 @@ const GUIDE=`<div class=gd>
 <h3>7. 14 Günlük Fark</h3>
 <p>Maaş dönemin 15–14 ise 1 Ocak veya 1 Temmuz zammı, önceki maaşın son 14 gününü kapsar; bu günlerin farkı Ocak veya Temmuz maaşına eklenir.</p>
 <ol><li>Üstten <b>TİS yılını</b> seç (örn. 2025–2026). Dört zam kartı görünür.</li><li>Bir kartı aç: <b>eski</b> ve <b>yeni yevmiye</b>, hizmet primi, sosyal yardım ve hizmet zammı farkları otomatik gelir. Gerekirse yevmiyeleri bordronla karşılaştırıp düzelt.</li><li>Bu 14 günde mesai, tatil veya gece çalışman varsa <b>Ek kalemler</b>e yaz.</li><li><b>Kaydet</b> de: tutar ilgili Ocak/Temmuz maaşına otomatik eklenir. Tekli yıllarda geriye dönük farkta “aldığım” olarak da işlenir.</li></ol>
-<div class=gn><b>📌 Not:</b> Çift sayılı yıllarda geriye dönük farka işlenmez. İşe giriş tarihin zamdan sonraysa o zam için fark oluşmaz. Yemek yardımı farkı brüt farka dahil edilmez.</div>
+<div class=gn><b>📌 Not:</b> Çift sayılı yıllarda geriye dönük farka işlenmez. İşe giriş tarihin zamdan sonraysa o zam için fark oluşmaz. Yemek farkı vergi istisnası içindeyse maaşa net eklenir.</div>
 
 <h3>8. Geriye Dönük Fark (TİS geç imzalanınca)</h3>
 <p>TİS iki yılda bir, <b>tek sayılı yıllarda</b> (2025, 2027…) imzalanır. İmzaya kadar maaşların eski tutarlarla ödenir; imzadan sonra aradaki farkı bu bölümde hesaplarsın.</p>
@@ -1669,7 +1680,7 @@ document.addEventListener('focusout',e=>{const el=e.target;if(el.tagName=='INPUT
 function route(){let h=location.hash.slice(1);if(!TIT[h])h='home';if(h=='asist'&&window._lh!='asist'){try{asEnter()}catch(e){fe(e)}}
  if(h=='g14'&&window._f14s!==undefined&&window._f14s!==f14sig()){try{build()}catch(e){fatal(e)}}
  if((h=='maas'||h=='bilgi')&&window._lh!==h&&!window._keepTab){ST.sub=ST.sub||{};ST.sub[h]=0;document.querySelectorAll('[data-g="'+h+'"]').forEach(p=>p.hidden=p.dataset.i!=0);document.querySelectorAll('.stabs[data-id="'+h+'"] button').forEach((b,j)=>b.classList.toggle('on',j==0))}
- window._lh=h;window._keepTab=0;document.querySelectorAll('.scr').forEach(e=>e.hidden=e.id!='sc-'+h);document.getElementById('tt').textContent=TIT[h];document.getElementById('bk').hidden=h=='home';scrollTo(0,0);setTimeout(tabScroll,60);setTimeout(fitLock,80)}
+ window._lh=h;window._keepTab=0;document.querySelectorAll('.scr').forEach(e=>e.hidden=e.id!='sc-'+h);document.getElementById('tt').textContent=TIT[h];document.getElementById('bk').hidden=h=='home';scrollTo(0,0);setTimeout(tabScroll,60);setTimeout(fitLock,80);if(h=='g14'){try{f14Render(true)}catch(e){fe(e)}}}
 document.addEventListener('change',e=>{if(e.target.id=='auto'){ST.auto=e.target.checked;save();fill()}});
 window.addEventListener('hashchange',route);window.addEventListener('hashchange',()=>{try{yolBackRender()}catch(e){}});window.addEventListener('hashchange',()=>setTimeout(()=>{try{g14Upd();g14Tidy()}catch(e){}},60));{const _f=fill;fill=function(){const r=_f.apply(this,arguments);try{g14Upd();g14Tidy()}catch(e){}try{fitLock()}catch(e){}return r}}
 /* ---- Telefonun geri tuşu: önce açık pencereyi/menüyü kapat, sonra ana ekrana dön, ana ekranda uygulamadan çık ---- */
