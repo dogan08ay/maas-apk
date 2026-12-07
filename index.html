@@ -955,6 +955,7 @@ function f14Cards(Y){const S=f14Src(Y);if(!S)return null;const iy=1,dm=n=>S.Dn.f
  for(let k=1;k<=5;k++){let d,cy,mo,start,kesin,old=0,neu=0,why='';
   if(k<=4){d=dm(k);cy=k<=2?Y:Y+1;mo=k%2?1:7;start=d&&/^\d{4}-\d\d-\d\d$/.test(d.baslangic||'')?d.baslangic:cy+'-'+String(mo).padStart(2,'0')+'-01';kesin=!!(d&&d.durum=='kesin'&&d.oran>0)}
   else{d=S.kap;cy=Y+2;mo=1;start=d&&/^\d{4}-\d\d-\d\d$/.test(d.baslangic||'')?d.baslangic:cy+'-01-01';kesin=!!(d&&d.durum=='kesin'&&d.oran>0)}
+  if(k==5&&kesin&&S.mod!='eksik'){const p0=f14Prov(S);if(p0&&!p0.tam&&S.w[3]>0)kesin=false}
   let prov=null;if(k==5&&!kesin&&S.mod!='eksik'){const pr=f14Prov(S);if(pr&&S.w[3]>0){prov=pr;old=S.w[3];neu=pkR(S.w[3]*(1+pr.fark/100))}}
   if(prov){}else if(!kesin)why=k<=4?'Bu dönemin zam oranı henüz kesinleşmedi (enflasyon farkı bekleniyor); kesinleşince hesaplanır.':'Kapanış farkı henüz kesinleşmedi: TİS’in son döneminin (Temmuz–Aralık) 6 aylık enflasyon farkı, Aralık TÜFE’si açıklanıp veri paketine işlenince hesaplanır (Bilgi ve Veri Girişi › Kapanış).';
   else if(S.mod=='eksik')why='İşe giriş tarihine ait giriş yevmiyeleri veri paketinde yok; yevmiye doğru hesaplanamıyor.';
