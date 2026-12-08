@@ -727,7 +727,9 @@ const DUY_URL='duyuru.json',DUY_HEDEF={bilgi:1,yillik:1,g14:1,geri:1,profil:1,iz
 const DENEME_GUN=7,KILIT={maas:1,g14:1,geri:1,asist:1},URUN={aylik:'maas_aylik',yillik:'maas_yillik',omur:'maas_omur'},FIYAT0={aylik:'49 ₺',yillik:'199 ₺',omur:'699 ₺'};
 function isAbone(){const a=ST.abone;if(!a)return false;if(a.plan==='omur')return true;return +a.bit>Date.now()}
 function denemeKalan(){if(!ST.ilk){ST.ilk=Date.now();save()}return Math.ceil((ST.ilk+DENEME_GUN*864e5-Date.now())/864e5)}
-function erisim(){return !!window._demo||isAbone()||denemeKalan()>0}
+/* Abonelik kilidi yalnızca Play sürümünde (PLAY_URL dolu) etkin; APK/web sürümü serbest. Test için adres çubuğuna #pwtest yazılır. */
+function pwOn(){return !!(PLAY_URL||ST.pwTest)}
+function erisim(){return !!window._demo||!pwOn()||isAbone()||denemeKalan()>0}
 const billCdv=()=>{try{return window.CdvPurchase||null}catch(e){return null}};
 function billFiyat(p){try{const C=billCdv();if(C){const pr=C.store.get(URUN[p],C.Platform.GOOGLE_PLAY);const o=pr&&pr.getOffer&&pr.getOffer();const ph=o&&o.pricingPhases&&o.pricingPhases[o.pricingPhases.length-1];if(ph&&ph.price)return ph.price;if(pr&&pr.pricing&&pr.pricing.price)return pr.pricing.price}}catch(e){}return FIYAT0[p]}
 let _billOk=false;
@@ -1403,7 +1405,7 @@ function homeNotes(){const e=document.getElementById('hnote');if(!e)return;const
   if(!(ST.sv||{})[m]&&left<=6){if(pntState(d).k==='ok')h.push(['ok','✓ <b>'+AYLAR[m-1]+'</b> puantajın onaylı. Maaşını hesaplayıp kaydetmeyi unutma.','Sonuca git','pntGoStep(6)']);else h.push(['a','📋 <b>'+AYLAR[m-1]+'</b> maaşı yaklaşıyor'+(left>0?' ('+left+' gün kaldı)':'')+'. Puantajını kontrol edip <b>onayla</b>.','Puantaja git','pntGoStep(5)'])}}
  const lb=ST.lastBak||0,days=lb?Math.floor((now-lb)/864e5):0;
  if(has&&(!lb||days>=30)&&!((ST.bakSnz||0)>now))h.push(['a',lb?'💾 Son yedeğin <b>'+days+' gün</b> önce alındı. Telefon değişir ya da uygulama silinirse bilgiler gider.':'💾 Verilerini henüz <b>yedeklemedin</b>. Telefon değişir ya da uygulama silinirse bilgiler gider.','Şimdi yedekle','bak()','Sonra hatırlat','bakSnz()']);
- if(!isAbone()&&!window._demo){const k=denemeKalan();if(k<=0)h.unshift(['a','⏰ Deneme süreniz bitti. Maaş hesabı, fark hesapları ve Sözleşme Asistanı için abonelik gerekir; verilerinize erişim ve yedek ücretsizdir.','Abonelik seçenekleri','paywall()']);else if(k<=5)h.unshift(['i','🎁 Denemenizin bitmesine <b>'+k+' gün</b> kaldı.','Abonelik seçenekleri','paywall()'])}
+ if(pwOn()&&!isAbone()&&!window._demo){const k=denemeKalan();if(k<=0)h.unshift(['a','⏰ Deneme süreniz bitti. Maaş hesabı, fark hesapları ve Sözleşme Asistanı için abonelik gerekir; verilerinize erişim ve yedek ücretsizdir.','Abonelik seçenekleri','paywall()']);else if(k<=5)h.unshift(['i','🎁 Denemenizin bitmesine <b>'+k+' gün</b> kaldı.','Abonelik seçenekleri','paywall()'])}
  const html=duyHtml()+h.map(x=>'<div class="warn '+x[0]+'">'+x[1]+'<div class="g2'+(x[4]?'':' one')+'"><button type=button class=b onclick="'+x[3]+'">'+x[2]+'</button>'+(x[4]?'<button type=button class="b s" onclick="'+x[5]+'">'+x[4]+'</button>':'')+'</div></div>').join('');
  if(e.dataset.h!==html){e.dataset.h=html;e.innerHTML=html}}
 const t$=x=>fmt(x,'#,##0.00 ₺');
@@ -1748,7 +1750,7 @@ function openArsiv(){drawer(0);window._keepTab=1;ST.sub=ST.sub||{};ST.sub.bilgi=
 const TIT={asist:'Sözleşme Asistanı',profil:'Profilim',home:'Sağlık İşçisi Maaş Hesaplama',maas:'Maaş Hesapla',bilgi:'Bilgi ve Veri Girişi',yillik:'Ortalama Maaş, Bordro ve Puantajlar',g14:'14 Günlük Fark',geri:'Geriye Dönük Fark',izin:'Yıllık İzin'};
 function go(id){const e=document.getElementById(id);if(e)e.scrollIntoView({behavior:'smooth'})}
 document.addEventListener('focusout',e=>{const el=e.target;if(el.tagName=='INPUT'&&(el.dataset.a||el.dataset.hist)&&el.inputMode!='text'&&el.value.trim()==='')el.value='0'});
-function route(){let h=location.hash.slice(1);if(!TIT[h])h='home';if(KILIT[h]&&!erisim()){const tn=TIT[h];try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}h='home';setTimeout(()=>paywall(tn),60)}if(h=='asist'&&window._lh!='asist'){try{asEnter()}catch(e){fe(e)}}
+function route(){let h=location.hash.slice(1);if(h==='pwtest'){ST.pwTest=ST.pwTest?0:1;save();try{toast(ST.pwTest?'Abonelik testi AÇIK':'Abonelik testi KAPALI')}catch(e){}try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}h='home'}if(!TIT[h])h='home';if(KILIT[h]&&!erisim()){const tn=TIT[h];try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}h='home';setTimeout(()=>paywall(tn),60)}if(h=='asist'&&window._lh!='asist'){try{asEnter()}catch(e){fe(e)}}
  if(h=='g14'&&window._f14s!==undefined&&window._f14s!==f14sig()){try{build()}catch(e){fatal(e)}}
  if((h=='maas'||h=='bilgi')&&window._lh!==h&&!window._keepTab){ST.sub=ST.sub||{};ST.sub[h]=0;document.querySelectorAll('[data-g="'+h+'"]').forEach(p=>p.hidden=p.dataset.i!=0);document.querySelectorAll('.stabs[data-id="'+h+'"] button').forEach((b,j)=>b.classList.toggle('on',j==0))}
  window._lh=h;window._keepTab=0;document.querySelectorAll('.scr').forEach(e=>e.hidden=e.id!='sc-'+h);document.getElementById('tt').textContent=TIT[h];document.getElementById('bk').hidden=h=='home';scrollTo(0,0);setTimeout(tabScroll,60);setTimeout(fitLock,80);if(h=='g14'){try{f14Render(true)}catch(e){fe(e)}}}
