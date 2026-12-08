@@ -3,7 +3,7 @@
   "appName": "Sağlık İşçisi Maaş Hesaplama",
   "webDir": "www",
   "server": {
-    "url": "https://dogan08ay.github.io/maas-apk/",
+    "url": "https://dogan08ay.github.io/saglik-isci-maas/",
     "androidScheme": "https"
   }
 }
