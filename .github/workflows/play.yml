@@ -138,7 +138,7 @@ jobs:
       - name: Birlesik izinleri goster (kontrol icin)
         run: |
           for f in $(find android/app/build -name AndroidManifest.xml -path '*merged_manifests*' | head -3); do
-            echo "== $f"; grep -o 'android:name="android.permission[^"]*"' "$f" | sort -u
+            echo "== $f"; grep -o 'android:name="[^"]*\(permission\|vending\)[^"]*"' "$f" | sort -u
           done
       - uses: actions/upload-artifact@v4
         with:
