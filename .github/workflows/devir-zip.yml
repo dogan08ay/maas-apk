@@ -1,0 +1,26 @@
+name: Devir Zip Olustur
+
+on:
+  workflow_dispatch:
+
+jobs:
+  zip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Gerekli dosyalari topla
+        run: |
+          mkdir kod
+          for f in index.html sw.js gizlilik.html kullanim-sartlari.html manifest.json package.json package.play.json capacitor.config.json capacitor.play.config.json paket.json asistan.json; do
+            if [ -f "$f" ]; then cp "$f" kod/; else echo "UYARI: $f depoda yok"; fi
+          done
+          cp .github/workflows/*.yml kod/ 2>/dev/null || true
+          echo "== zip'e girecek dosyalar =="
+          ls -la kod
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kod
+          path: kod
+          retention-days: 3
